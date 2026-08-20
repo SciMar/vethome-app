@@ -9,7 +9,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-import { getMascotas } from "../services/api";
+import { getMascotas, logout } from "../services/api";
 
 type Mascota = {
   id: string;
@@ -29,6 +29,11 @@ export default function HomeScreen() {
   const [mascotas, setMascotas] = useState<Mascota[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+    const handleLogout = async () => {
+    await logout();
+    router.replace('/');
+  };
 
   const cargarMascotas = async () => {
     try {
@@ -56,8 +61,15 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.saludo}>Hola, {nombre} 👋</Text>
-      <Text style={styles.titulo}>Tus mascotas</Text>
+            <View style={styles.header}>
+        <View>
+          <Text style={styles.saludo}>Hola, {nombre} 👋</Text>
+          <Text style={styles.titulo}>Tus mascotas</Text>
+        </View>
+        <TouchableOpacity onPress={handleLogout}>
+          <Text style={styles.logout}>Salir</Text>
+        </TouchableOpacity>
+      </View>
 
       <FlatList
         data={mascotas}
@@ -127,7 +139,6 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: "bold",
     color: "#2d6a4f",
-    marginBottom: 16,
   },
   vacio: {
     textAlign: "center",
@@ -169,5 +180,17 @@ const styles = StyleSheet.create({
   fabText: {
     color: '#fff',
     fontSize: 28,
+  },
+
+    header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+
+  },
+  logout: {
+    color: '#c1121f',
+    fontWeight: '600',
+    fontSize: 15,
   },
 });

@@ -78,3 +78,26 @@ export async function createMascota(mascota: {
 
   return data;
 }
+
+export async function register(
+  nombre: string,
+  email: string,
+  password: string,
+  role: string = 'USER',
+) {
+  const res = await fetch(`${API_URL}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre, email, password, role }),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    // NestJS puede devolver message como array (errores de validación) o string
+    const msg = Array.isArray(data.message) ? data.message.join('\n') : data.message;
+    throw new Error(msg || 'Error al registrarse');
+  }
+
+  return data;
+}

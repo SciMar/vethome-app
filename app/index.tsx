@@ -17,9 +17,9 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-    const handleLogin = async () => {
+  const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert('Campos incompletos', 'Ingresa tu email y contraseña');
+      Alert.alert("Campos incompletos", "Ingresa tu email y contraseña");
       return;
     }
 
@@ -27,11 +27,11 @@ export default function LoginScreen() {
     try {
       const data = await login(email.trim(), password);
       router.replace({
-        pathname: '/home',
+        pathname: "/home",
         params: { userId: data.usuario.id, nombre: data.usuario.nombre },
       });
     } catch (error: any) {
-      Alert.alert('Error', error.message);
+      Alert.alert("Error", error.message);
     } finally {
       setLoading(false);
     }
@@ -69,6 +69,13 @@ export default function LoginScreen() {
         ) : (
           <Text style={styles.buttonText}>Iniciar sesión</Text>
         )}
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.link}
+        onPress={() => router.push("/register")}
+      >
+        <Text style={styles.linkText}>¿No tienes cuenta? Regístrate</Text>
       </TouchableOpacity>
     </View>
   );
@@ -112,5 +119,14 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
+  },
+
+  link: {
+    padding: 16,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  linkText: {
+    color: "#2d6a4f",
   },
 });
