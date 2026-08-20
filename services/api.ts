@@ -37,9 +37,9 @@ export async function login(email: string, password: string) {
 
 // ---- Mascotas ----
 
-export async function getMascotas(userId: string) {
+export async function getMascotas() {
   const token = await getToken();
-  const res = await fetch(`${API_URL}/mascotas?userId=${userId}`, {
+  const res = await fetch(`${API_URL}/mascotas`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 
@@ -53,7 +53,6 @@ export async function getMascotas(userId: string) {
 }
 
 export async function createMascota(mascota: {
-  userId: string;
   nombre: string;
   especie: string;
   raza?: string;

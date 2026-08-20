@@ -32,7 +32,6 @@ export default function NuevaMascotaScreen() {
     setLoading(true);
     try {
       await createMascota({
-        userId,
         nombre: nombre.trim(),
         especie: especie.trim().toLowerCase(),
         raza: raza.trim() || undefined,

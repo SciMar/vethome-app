@@ -37,7 +37,7 @@ export default function HomeScreen() {
 
   const cargarMascotas = async () => {
     try {
-      const data = await getMascotas(userId);
+      const data = await getMascotas();
       setMascotas(data);
     } catch (error) {
       console.error(error);
