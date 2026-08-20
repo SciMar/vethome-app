@@ -1,0 +1,80 @@
+import * as SecureStore from 'expo-secure-store';
+
+const API_URL = 'http://192.168.1.8:3000';
+
+// ---- Manejo del token ----
+
+export async function saveToken(token: string) {
+  await SecureStore.setItemAsync('access_token', token);
+}
+
+export async function getToken() {
+  return await SecureStore.getItemAsync('access_token');
+}
+
+export async function logout() {
+  await SecureStore.deleteItemAsync('access_token');
+}
+
+// ---- Auth ----
+
+export async function login(email: string, password: string) {
+  const res = await fetch(`${API_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Error al iniciar sesión');
+  }
+
+  await saveToken(data.access_token);
+  return data; // { access_token, usuario }
+}
+
+// ---- Mascotas ----
+
+export async function getMascotas(userId: string) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/mascotas?userId=${userId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Error al cargar mascotas');
+  }
+
+  return data;
+}
+
+export async function createMascota(mascota: {
+  userId: string;
+  nombre: string;
+  especie: string;
+  raza?: string;
+  edad?: number;
+  peso?: number;
+}) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/mascotas`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(mascota),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Error al crear la mascota');
+  }
+
+  return data;
+}
