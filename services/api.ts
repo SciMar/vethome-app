@@ -125,3 +125,59 @@ export async function registerVet(
 
   return data;
 }
+
+export async function getMascota(id: string) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/mascotas/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Error al cargar la mascota');
+  }
+
+  return data;
+}
+
+export async function updateMascota(id: string, mascota: {
+  nombre?: string;
+  especie?: string;
+  raza?: string;
+  fechaNacimiento?: string;
+  peso?: number;
+}) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/mascotas/${id}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(mascota),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Error al actualizar la mascota');
+  }
+
+  return data;
+}
+
+export async function deleteMascota(id: string) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/mascotas/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const data = await res.json();
+    throw new Error(data.message || 'Error al eliminar la mascota');
+  }
+
+  return true;
+}
