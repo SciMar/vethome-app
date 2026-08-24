@@ -181,3 +181,56 @@ export async function deleteMascota(id: string) {
 
   return true;
 }
+
+export async function crearTriage(data: {
+  mascotaId: string;
+  sintomas: string;
+}) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/triage`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+
+  const result = await res.json();
+
+  if (!res.ok) {
+    throw new Error(result.message || 'Error al procesar el triage');
+  }
+
+  return result;
+}
+
+export async function getClinicasCercanas(lat: number, lng: number, radio: number = 5) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/clinicas/cercanas?lat=${lat}&lng=${lng}&radio=${radio}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Error al buscar clínicas');
+  }
+
+  return data;
+}
+
+export async function getClinica(id: string) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/clinicas/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Error al cargar la clínica');
+  }
+
+  return data;
+}

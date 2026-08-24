@@ -9,10 +9,11 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="register" options={{ headerShown: false }} />
         <Stack.Screen name="home" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="nueva-mascota"
-          options={{ title: "Nueva mascota" }}
-        />
+        <Stack.Screen name="nueva-mascota" options={{ headerShown: false }} />
+        <Stack.Screen name="evaluar-sintomas" options={{ headerShown: false }} />
+        <Stack.Screen name="mascota/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="mascota/editar/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="clinicas" options={{ headerShown: false }} />
       </Stack>
     </View>
   );

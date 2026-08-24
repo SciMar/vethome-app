@@ -137,14 +137,20 @@ export default function HomeScreen() {
             <>
               <Text style={styles.sectionTitle}>Accesos rápidos</Text>
               <View style={styles.quickGrid}>
-                <TouchableOpacity style={styles.quickCard}>
-                  <Text style={styles.quickEmoji}>🩺</Text>
-                  <Text style={styles.quickLabel}>Triage</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.quickCard}>
-                  <Text style={styles.quickEmoji}>📍</Text>
-                  <Text style={styles.quickLabel}>Clínicas</Text>
-                </TouchableOpacity>
+                <TouchableOpacity
+  style={styles.quickCard}
+  onPress={() => router.push("/evaluar-sintomas" as any)}
+>
+  <Text style={styles.quickEmoji}>🩺</Text>
+  <Text style={styles.quickLabel}>Evaluar síntomas</Text>
+</TouchableOpacity>
+                <TouchableOpacity
+  style={styles.quickCard}
+  onPress={() => router.push("/clinicas" as any)}
+>
+  <Text style={styles.quickEmoji}>📍</Text>
+  <Text style={styles.quickLabel}>Clínicas</Text>
+</TouchableOpacity>
                 <TouchableOpacity style={styles.quickCard}>
                   <Text style={styles.quickEmoji}>📅</Text>
                   <Text style={styles.quickLabel}>Mis citas</Text>
