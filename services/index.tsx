@@ -1,15 +1,16 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { login } from "../services/api";
+import { colors, fontSizes, radii, spacing } from "../constants/theme";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -22,13 +23,15 @@ export default function LoginScreen() {
       Alert.alert("Campos incompletos", "Ingresa tu email y contraseña");
       return;
     }
-
     setLoading(true);
     try {
       const data = await login(email.trim(), password);
-      console.log("Login exitoso:", data.usuario);
-      Alert.alert("¡Bienvenida!", `Hola ${data.usuario.nombre}`);
-      // TODO: guardar el token y navegar a home
+      router.replace({
+        pathname: "/home",
+        params: { userId: data.usuario.id, 
+                  nombre: data.usuario.nombre,
+                  role: data.usuario.role },
+      });
     } catch (error: any) {
       Alert.alert("Error", error.message);
     } finally {
@@ -38,37 +41,51 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>VetHome 🐾</Text>
-      <Text style={styles.subtitle}>Cuidado veterinario en casa</Text>
+      <View style={styles.logoContainer}>
+        <Text style={styles.logo}>🐶🐱</Text>
+        <Text style={styles.title}>VetHome</Text>
+        <Text style={styles.subtitle}>Cuidado veterinario en casa</Text>
+      </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
+      <View style={styles.form}>
+        <TextInput
+          style={styles.input}
+          placeholder="Email"
+          placeholderTextColor={colors.textLight}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Contraseña"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
+        <TextInput
+          style={styles.input}
+          placeholder="Contraseña"
+          placeholderTextColor={colors.textLight}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleLogin}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Iniciar sesión</Text>
-        )}
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={handleLogin}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Iniciar sesión</Text>
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.link}
+          onPress={() => router.push("/register")}
+        >
+          <Text style={styles.linkText}>¿No tienes cuenta? Regístrate</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -76,40 +93,66 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
     justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#fff",
+    padding: spacing.lg,
+  },
+  logoContainer: {
+    alignItems: "center",
+    marginBottom: spacing.xl,
+  },
+  logo: {
+    fontSize: 64,
+    marginBottom: spacing.sm,
   },
   title: {
-    fontSize: 32,
+    fontSize: fontSizes.xxl,
     fontWeight: "bold",
-    textAlign: "center",
-    color: "#2d6a4f",
+    color: colors.primaryDark,
   },
   subtitle: {
-    fontSize: 16,
-    textAlign: "center",
-    color: "#666",
-    marginBottom: 40,
+    fontSize: fontSizes.md,
+    color: colors.textLight,
+    marginTop: spacing.xs,
+  },
+  form: {
+    backgroundColor: colors.card,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 8,
-    padding: 14,
-    marginBottom: 16,
-    fontSize: 16,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    fontSize: fontSizes.md,
+    color: colors.text,
+    backgroundColor: '#FDFAF5',
   },
   button: {
-    backgroundColor: "#2d6a4f",
-    borderRadius: 8,
-    padding: 16,
+    backgroundColor: colors.primary,
+    borderRadius: radii.md,
+    padding: spacing.md,
     alignItems: "center",
-    marginTop: 8,
+    marginTop: spacing.xs,
   },
   buttonText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: fontSizes.md,
     fontWeight: "600",
+  },
+  link: {
+    padding: spacing.md,
+    alignItems: "center",
+    marginTop: spacing.xs,
+  },
+  linkText: {
+    color: colors.primary,
+    fontSize: fontSizes.sm,
   },
 });

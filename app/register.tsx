@@ -1,137 +1,388 @@
-import { useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  ActivityIndicator,
-  ScrollView,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { register } from '../services/api';
+    ActivityIndicator,
+    Alert,
+    Image,
+    ImageBackground,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { colors, fontSizes, radii, spacing } from "../constants/theme";
+import { register, registerVet } from "../services/api";
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const [nombre, setNombre] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [rol, setRol] = useState<"USER" | "VETERINARIAN">("USER");
+  const [nombre, setNombre] = useState("");
+  const [apellido, setApellido] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [cedula, setCedula] = useState("");
+  const [tarjeta, setTarjeta] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
-    if (!nombre.trim() || !email.trim() || !password) {
-      Alert.alert('Campos incompletos', 'Completa todos los campos');
+    if (!nombre.trim()) {
+      Alert.alert("Falta el nombre", "Ingresa tu nombre");
       return;
     }
-    if (password.length < 6) {
-      Alert.alert('Contraseña corta', 'Debe tener al menos 6 caracteres');
+    if (!apellido.trim()) {
+      Alert.alert("Falta el apellido", "Ingresa tu apellido");
+      return;
+    }
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      Alert.alert("Email inválido", "Ingresa un correo válido");
+      return;
+    }
+    if (!password) {
+      Alert.alert("Falta la contraseña", "Ingresa una contraseña");
+      return;
+    }
+    if (rol === "VETERINARIAN" && !cedula.trim()) {
+      Alert.alert("Falta la cédula", "Ingresa tu número de cédula");
+      return;
+    }
+    if (rol === "VETERINARIAN" && !tarjeta.trim()) {
+      Alert.alert(
+        "Falta la tarjeta profesional",
+        "Ingresa tu tarjeta profesional",
+      );
       return;
     }
 
     setLoading(true);
     try {
-      await register(nombre.trim(), email.trim(), password);
-      Alert.alert('¡Cuenta creada!', 'Ya puedes iniciar sesión', [
-        { text: 'OK', onPress: () => router.replace('/') },
-      ]);
+      if (rol === "USER") {
+        await register(
+          `${nombre.trim()} ${apellido.trim()}`,
+          email.trim(),
+          password,
+        );
+      } else {
+        await registerVet(
+          `${nombre.trim()} ${apellido.trim()}`,
+          email.trim(),
+          password,
+          cedula.trim(),
+          tarjeta.trim(),
+        );
+      }
+      Alert.alert(
+        rol === "USER" ? "¡Cuenta creada!" : "¡Solicitud enviada!",
+        rol === "USER"
+          ? "Ya puedes iniciar sesión 🐾"
+          : "Tu cuenta será revisada y aprobada pronto 🐾",
+        [{ text: "OK", onPress: () => router.replace("/") }],
+      );
     } catch (error: any) {
-      Alert.alert('Error', error.message);
+      const msg = Array.isArray(error.message)
+        ? error.message.join("\n")
+        : error.message;
+      Alert.alert("Error", msg);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Crear cuenta 🐾</Text>
-      <Text style={styles.subtitle}>Únete a VetHome</Text>
+    <ImageBackground
+      source={require("../assets/images/fondo.png")}
+      style={styles.background}
+      resizeMode="cover"
+    >
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <ScrollView contentContainerStyle={styles.overlay}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require("../assets/images/logo.png")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Nombre completo"
-        value={nombre}
-        onChangeText={setNombre}
-      />
+          <View style={styles.card}>
+            <Text style={styles.title}>Crea tu cuenta 🐾</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
+            <View style={styles.rolSelector}>
+              <TouchableOpacity
+                style={[styles.rolBtn, rol === "USER" && styles.rolBtnActive]}
+                onPress={() => setRol("USER")}
+              >
+                <Text
+                  style={[
+                    styles.rolBtnText,
+                    rol === "USER" && styles.rolBtnTextActive,
+                  ]}
+                >
+                  🐾 Propietario
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.rolBtn,
+                  rol === "VETERINARIAN" && styles.rolBtnActive,
+                ]}
+                onPress={() => setRol("VETERINARIAN")}
+              >
+                <Text
+                  style={[
+                    styles.rolBtnText,
+                    rol === "VETERINARIAN" && styles.rolBtnTextActive,
+                  ]}
+                >
+                  🩺 Veterinario
+                </Text>
+              </TouchableOpacity>
+            </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Contraseña (mín. 6 caracteres)"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
+            <View style={styles.inputWrapper}>
+              <Ionicons
+                name="person-outline"
+                size={20}
+                color={colors.textLight}
+                style={styles.icon}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Nombre *"
+                placeholderTextColor={colors.textLight}
+                value={nombre}
+                onChangeText={setNombre}
+              />
+            </View>
 
-      <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Registrarme</Text>
-        )}
-      </TouchableOpacity>
+            <View style={styles.inputWrapper}>
+              <Ionicons
+                name="person-outline"
+                size={20}
+                color={colors.textLight}
+                style={styles.icon}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Apellidos *"
+                placeholderTextColor={colors.textLight}
+                value={apellido}
+                onChangeText={setApellido}
+              />
+            </View>
 
-      <TouchableOpacity style={styles.link} onPress={() => router.replace('/')}>
-        <Text style={styles.linkText}>¿Ya tienes cuenta? Inicia sesión</Text>
-      </TouchableOpacity>
-    </ScrollView>
+            <View style={styles.inputWrapper}>
+              <Ionicons
+                name="mail-outline"
+                size={20}
+                color={colors.textLight}
+                style={styles.icon}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Email *"
+                placeholderTextColor={colors.textLight}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
+
+            <View style={styles.inputWrapper}>
+              <Ionicons
+                name="lock-closed-outline"
+                size={20}
+                color={colors.textLight}
+                style={styles.icon}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Contraseña *"
+                placeholderTextColor={colors.textLight}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+              />
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                <Ionicons
+                  name={showPassword ? "eye-outline" : "eye-off-outline"}
+                  size={20}
+                  color={colors.textLight}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {rol === "VETERINARIAN" && (
+              <>
+                <View style={styles.inputWrapper}>
+                  <Ionicons
+                    name="card-outline"
+                    size={20}
+                    color={colors.textLight}
+                    style={styles.icon}
+                  />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Número de cédula *"
+                    placeholderTextColor={colors.textLight}
+                    value={cedula}
+                    onChangeText={setCedula}
+                    keyboardType="numeric"
+                  />
+                </View>
+
+                <View style={styles.inputWrapper}>
+                  <Ionicons
+                    name="document-outline"
+                    size={20}
+                    color={colors.textLight}
+                    style={styles.icon}
+                  />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Tarjeta profesional *"
+                    placeholderTextColor={colors.textLight}
+                    value={tarjeta}
+                    onChangeText={setTarjeta}
+                  />
+                </View>
+              </>
+            )}
+
+            <TouchableOpacity
+              style={styles.button}
+              onPress={handleRegister}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.buttonText}>
+                  {rol === "USER" ? "Registrarme" : "Enviar solicitud"}
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.link}
+              onPress={() => router.replace("/")}
+            >
+              <Text style={styles.linkText}>
+                ¿Ya tienes cuenta?{" "}
+                <Text style={styles.linkBold}>Inicia sesión</Text>
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
+  background: { flex: 1 },
+  overlay: {
+    flexGrow: 1,
+    backgroundColor: "rgba(245, 237, 217, 0.55)",
+    justifyContent: "flex-end",
+    paddingBottom: 40,
+    paddingHorizontal: spacing.lg,
   },
-  content: {
-    padding: 24,
-    paddingTop: 80,
+  logoContainer: {
+    alignItems: "center",
+    paddingTop: 60,
+    marginBottom: spacing.lg,
+  },
+  logo: { width: 400, height: 160 },
+  card: {
+    backgroundColor: "rgba(255,255,255,0.95)",
+    borderRadius: 28,
+    padding: spacing.lg,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 6,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    color: '#2d6a4f',
+    fontSize: fontSizes.xl,
+    fontWeight: "bold",
+    color: colors.primaryDark,
+    marginBottom: spacing.md,
   },
-  subtitle: {
-    fontSize: 16,
-    textAlign: 'center',
-    color: '#666',
-    marginBottom: 40,
+  rolSelector: {
+    flexDirection: "row",
+    backgroundColor: colors.primaryLight,
+    borderRadius: radii.full,
+    padding: 4,
+    marginBottom: spacing.lg,
+    width: "100%",
   },
-  input: {
+  rolBtn: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.full,
+    alignItems: "center",
+  },
+  rolBtnActive: { backgroundColor: colors.primary },
+  rolBtnText: {
+    fontSize: fontSizes.sm,
+    color: colors.textLight,
+    fontWeight: "600",
+  },
+  rolBtnTextActive: { color: "#fff" },
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 14,
-    marginBottom: 16,
-    fontSize: 16,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
+    backgroundColor: "#FDFAF5",
+    width: "100%",
+  },
+  icon: { marginRight: spacing.sm },
+  input: {
+    flex: 1,
+    paddingVertical: spacing.md,
+    fontSize: fontSizes.md,
+    color: colors.text,
   },
   button: {
-    backgroundColor: '#2d6a4f',
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 8,
+    backgroundColor: colors.primary,
+    borderRadius: radii.full,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    alignItems: "center",
+    width: "100%",
+    marginTop: spacing.sm,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: "#fff",
+    fontSize: fontSizes.md,
+    fontWeight: "bold",
+    letterSpacing: 1,
   },
   link: {
-    padding: 16,
-    alignItems: 'center',
+    padding: spacing.md,
+    marginTop: spacing.xs,
   },
   linkText: {
-    color: '#2d6a4f',
+    color: colors.textLight,
+    fontSize: fontSizes.sm,
+  },
+  linkBold: {
+    color: colors.primary,
+    fontWeight: "bold",
   },
 });
