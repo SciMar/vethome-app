@@ -1,34 +1,34 @@
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from "expo-secure-store";
 
-const API_URL = 'http://192.168.1.8:3000';
+const API_URL = "http://192.168.1.6:3000";
 
 // ---- Manejo del token ----
 
 export async function saveToken(token: string) {
-  await SecureStore.setItemAsync('access_token', token);
+  await SecureStore.setItemAsync("access_token", token);
 }
 
 export async function getToken() {
-  return await SecureStore.getItemAsync('access_token');
+  return await SecureStore.getItemAsync("access_token");
 }
 
 export async function logout() {
-  await SecureStore.deleteItemAsync('access_token');
+  await SecureStore.deleteItemAsync("access_token");
 }
 
 // ---- Auth ----
 
 export async function login(email: string, password: string) {
   const res = await fetch(`${API_URL}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
 
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.message || 'Error al iniciar sesión');
+    throw new Error(data.message || "Error al iniciar sesión");
   }
 
   await saveToken(data.access_token);
@@ -46,7 +46,7 @@ export async function getMascotas() {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.message || 'Error al cargar mascotas');
+    throw new Error(data.message || "Error al cargar mascotas");
   }
 
   return data;
@@ -61,9 +61,9 @@ export async function createMascota(mascota: {
 }) {
   const token = await getToken();
   const res = await fetch(`${API_URL}/mascotas`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(mascota),
@@ -72,7 +72,7 @@ export async function createMascota(mascota: {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.message || 'Error al crear la mascota');
+    throw new Error(data.message || "Error al crear la mascota");
   }
 
   return data;
@@ -82,11 +82,11 @@ export async function register(
   nombre: string,
   email: string,
   password: string,
-  role: string = 'USER',
+  role: string = "USER",
 ) {
   const res = await fetch(`${API_URL}/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ nombre, email, password, role }),
   });
 
@@ -94,13 +94,13 @@ export async function register(
 
   if (!res.ok) {
     // NestJS puede devolver message como array (errores de validación) o string
-    const msg = Array.isArray(data.message) ? data.message.join('\n') : data.message;
-    throw new Error(msg || 'Error al registrarse');
+    const msg = Array.isArray(data.message)
+      ? data.message.join("\n")
+      : data.message;
+    throw new Error(msg || "Error al registrarse");
   }
 
   return data;
-
-  
 }
 
 export async function registerVet(
@@ -111,16 +111,24 @@ export async function registerVet(
   tarjetaProfesional?: string,
 ) {
   const res = await fetch(`${API_URL}/auth/register/vet`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ nombre, email, password, cedula, tarjetaProfesional }),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      nombre,
+      email,
+      password,
+      cedula,
+      tarjetaProfesional,
+    }),
   });
 
   const data = await res.json();
 
   if (!res.ok) {
-    const msg = Array.isArray(data.message) ? data.message.join('\n') : data.message;
-    throw new Error(msg || 'Error al registrarse');
+    const msg = Array.isArray(data.message)
+      ? data.message.join("\n")
+      : data.message;
+    throw new Error(msg || "Error al registrarse");
   }
 
   return data;
@@ -135,24 +143,27 @@ export async function getMascota(id: string) {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.message || 'Error al cargar la mascota');
+    throw new Error(data.message || "Error al cargar la mascota");
   }
 
   return data;
 }
 
-export async function updateMascota(id: string, mascota: {
-  nombre?: string;
-  especie?: string;
-  raza?: string;
-  fechaNacimiento?: string;
-  peso?: number;
-}) {
+export async function updateMascota(
+  id: string,
+  mascota: {
+    nombre?: string;
+    especie?: string;
+    raza?: string;
+    fechaNacimiento?: string;
+    peso?: number;
+  },
+) {
   const token = await getToken();
   const res = await fetch(`${API_URL}/mascotas/${id}`, {
-    method: 'PATCH',
+    method: "PATCH",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(mascota),
@@ -161,7 +172,7 @@ export async function updateMascota(id: string, mascota: {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.message || 'Error al actualizar la mascota');
+    throw new Error(data.message || "Error al actualizar la mascota");
   }
 
   return data;
@@ -170,13 +181,13 @@ export async function updateMascota(id: string, mascota: {
 export async function deleteMascota(id: string) {
   const token = await getToken();
   const res = await fetch(`${API_URL}/mascotas/${id}`, {
-    method: 'DELETE',
+    method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });
 
   if (!res.ok) {
     const data = await res.json();
-    throw new Error(data.message || 'Error al eliminar la mascota');
+    throw new Error(data.message || "Error al eliminar la mascota");
   }
 
   return true;
@@ -188,9 +199,9 @@ export async function crearTriage(data: {
 }) {
   const token = await getToken();
   const res = await fetch(`${API_URL}/triage`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(data),
@@ -199,22 +210,29 @@ export async function crearTriage(data: {
   const result = await res.json();
 
   if (!res.ok) {
-    throw new Error(result.message || 'Error al procesar el triage');
+    throw new Error(result.message || "Error al procesar el triage");
   }
 
   return result;
 }
 
-export async function getClinicasCercanas(lat: number, lng: number, radio: number = 5) {
+export async function getClinicasCercanas(
+  lat: number,
+  lng: number,
+  radio: number = 5,
+) {
   const token = await getToken();
-  const res = await fetch(`${API_URL}/clinicas/cercanas?lat=${lat}&lng=${lng}&radio=${radio}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const res = await fetch(
+    `${API_URL}/clinicas/cercanas?lat=${lat}&lng=${lng}&radio=${radio}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
 
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.message || 'Error al buscar clínicas');
+    throw new Error(data.message || "Error al buscar clínicas");
   }
 
   return data;
@@ -229,7 +247,7 @@ export async function getClinica(id: string) {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.message || 'Error al cargar la clínica');
+    throw new Error(data.message || "Error al cargar la clínica");
   }
 
   return data;

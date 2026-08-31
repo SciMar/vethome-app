@@ -14,6 +14,7 @@ export default function RootLayout() {
         <Stack.Screen name="mascota/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="mascota/editar/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="clinicas" options={{ headerShown: false }} />
+        <Stack.Screen name="clinica/[id]" options={{ headerShown: false }} />
       </Stack>
     </View>
   );
