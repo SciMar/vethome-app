@@ -252,3 +252,34 @@ export async function getClinica(id: string) {
 
   return data;
 }
+
+
+export async function getMisCitas() {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/citas/mis-citas`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al cargar citas');
+  return data;
+}
+
+export async function createCita(dto: {
+  vetId: string;
+  mascotaId: string;
+  fecha: string;
+  notas?: string;
+}) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/citas`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dto),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al crear la cita');
+  return data;
+}
