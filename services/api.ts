@@ -353,3 +353,42 @@ export async function updateHistoriaMedica(mascotaId: string, dto: {
   if (!res.ok) throw new Error(data.message || 'Error al actualizar historia médica');
   return data;
 }
+
+export async function createCalificacion(dto: {
+  vetId: string;
+  puntuacion: number;
+  comentario?: string;
+}) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/calificaciones`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dto),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al enviar calificación');
+  return data;
+}
+
+export async function getCalificacionesVet(vetId: string) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/calificaciones/vet/${vetId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al cargar calificaciones');
+  return data;
+}
+
+export async function checkCalificacion(vetId: string) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/calificaciones/check/${vetId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message);
+  return data;
+}

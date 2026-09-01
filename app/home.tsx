@@ -233,7 +233,7 @@ export default function HomeScreen() {
                   <Text style={styles.quickEmoji}>📅</Text>
                   <Text style={styles.quickLabel}>Mis citas</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.quickCard}>
+                <TouchableOpacity style={styles.quickCard} onPress={() => router.push('/mis-calificaciones' as any)}>
                   <Text style={styles.quickEmoji}>⭐</Text>
                   <Text style={styles.quickLabel}>Calificaciones</Text>
                 </TouchableOpacity>
