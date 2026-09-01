@@ -283,3 +283,13 @@ export async function createCita(dto: {
   if (!res.ok) throw new Error(data.message || 'Error al crear la cita');
   return data;
 }
+
+export async function getMe() {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al cargar perfil');
+  return data;
+}

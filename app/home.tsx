@@ -109,9 +109,9 @@ export default function HomeScreen() {
             </Text>
           </View>
           <View style={styles.headerRight}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{iniciales}</Text>
-            </View>
+            <TouchableOpacity style={styles.avatar} onPress={() => router.push('/perfil' as any)}>
+            <Text style={styles.avatarText}>{iniciales}</Text>
+            </TouchableOpacity>
             <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
               <Ionicons name="log-out-outline" size={22} color={colors.error} />
             </TouchableOpacity>
@@ -137,36 +137,26 @@ export default function HomeScreen() {
             <>
               <Text style={styles.sectionTitle}>Accesos rápidos</Text>
               <View style={styles.quickGrid}>
-                <TouchableOpacity
-  style={styles.quickCard}
-  onPress={() => router.push("/evaluar-sintomas" as any)}
->
-  <Text style={styles.quickEmoji}>🩺</Text>
-  <Text style={styles.quickLabel}>Evaluar síntomas</Text>
-</TouchableOpacity>
-                <TouchableOpacity
-  style={styles.quickCard}
-  onPress={() => router.push("/clinicas" as any)}
->
-  <Text style={styles.quickEmoji}>📍</Text>
-  <Text style={styles.quickLabel}>Clínicas</Text>
-</TouchableOpacity>
-                <TouchableOpacity style={styles.quickCard}>
-                  <Text style={styles.quickEmoji}>📅</Text>
-                  <Text style={styles.quickLabel}>Mis citas</Text>
+                <TouchableOpacity style={styles.quickCard} onPress={() => router.push("/evaluar-sintomas" as any)}>
+                  <Text style={styles.quickEmoji}>🩺</Text>
+                  <Text style={styles.quickLabel}>Evaluar síntomas</Text>
                 </TouchableOpacity>
+                <TouchableOpacity style={styles.quickCard} onPress={() => router.push("/clinicas" as any)}>
+                  <Text style={styles.quickEmoji}>📍</Text>
+                  <Text style={styles.quickLabel}>Clínicas</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+  style={styles.quickCard}
+  onPress={() => router.push('/citas' as any)}
+>
+  <Text style={styles.quickEmoji}>📅</Text>
+  <Text style={styles.quickLabel}>Mis citas</Text>
+</TouchableOpacity>
               </View>
 
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Mis mascotas</Text>
-                <TouchableOpacity
-                  onPress={() =>
-                    router.push({
-                      pathname: "/nueva-mascota",
-                      params: { userId },
-                    })
-                  }
-                >
+                <TouchableOpacity onPress={() => router.push({ pathname: "/nueva-mascota", params: { userId }, }) }>
                   <Text style={styles.sectionLink}>+ Agregar</Text>
                 </TouchableOpacity>
               </View>
@@ -238,7 +228,10 @@ export default function HomeScreen() {
               </View>
               <Text style={styles.sectionTitle}>Mi panel</Text>
               <View style={styles.quickGrid}>
-                <TouchableOpacity style={styles.quickCard}>
+                                <TouchableOpacity
+                  style={styles.quickCard}
+                  onPress={() => router.push('/citas' as any)}
+                >
                   <Text style={styles.quickEmoji}>📅</Text>
                   <Text style={styles.quickLabel}>Mis citas</Text>
                 </TouchableOpacity>
