@@ -18,6 +18,8 @@ export default function RootLayout() {
         <Stack.Screen name="citas" options={{ headerShown: false }} />
         <Stack.Screen name="nueva-cita" options={{ headerShown: false }} />
         <Stack.Screen name="perfil" options={{ headerShown: false }} />
+        <Stack.Screen name="mis-citas-vet" options={{ headerShown: false }} />
+        <Stack.Screen name="completar-cita" options={{ headerShown: false }} />
       </Stack>
     </View>
   );

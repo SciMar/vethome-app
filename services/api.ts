@@ -293,3 +293,63 @@ export async function getMe() {
   if (!res.ok) throw new Error(data.message || 'Error al cargar perfil');
   return data;
 }
+
+export async function getHistoriaMedica(mascotaId: string) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/historia-medica/${mascotaId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 404) return null;
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al cargar historia médica');
+  return data;
+}
+
+export async function getCitasVet(vetId: string) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/citas/vet/${vetId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al cargar citas');
+  return data;
+}
+
+export async function updateCita(id: string, dto: {
+  status?: string;
+  diagnostico?: string;
+  notas?: string;
+}) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/citas/${id}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dto),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al actualizar cita');
+  return data;
+}
+
+export async function updateHistoriaMedica(mascotaId: string, dto: {
+  vacunas?: string;
+  alergias?: string;
+  condiciones?: string;
+  notas?: string;
+}) {
+  const token = await getToken();
+  const res = await fetch(`${API_URL}/historia-medica/${mascotaId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(dto),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Error al actualizar historia médica');
+  return data;
+}

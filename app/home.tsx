@@ -1,7 +1,7 @@
 import AppHeader from "../components/AppFooter";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   ImageBackground,
@@ -228,10 +228,8 @@ export default function HomeScreen() {
               </View>
               <Text style={styles.sectionTitle}>Mi panel</Text>
               <View style={styles.quickGrid}>
-                                <TouchableOpacity
-                  style={styles.quickCard}
-                  onPress={() => router.push('/citas' as any)}
-                >
+                <TouchableOpacity style={styles.quickCard} onPress={() => router.push('/mis-citas-vet' as any)}
+>
                   <Text style={styles.quickEmoji}>📅</Text>
                   <Text style={styles.quickLabel}>Mis citas</Text>
                 </TouchableOpacity>

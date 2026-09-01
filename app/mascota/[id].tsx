@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { colors, fontSizes, radii, spacing } from "../../constants/theme";
-import { deleteMascota, getMascota } from "../../services/api";
+import { deleteMascota, getMascota, getHistoriaMedica } from "../../services/api";
 
 type Mascota = {
   id: string;
@@ -22,6 +22,13 @@ type Mascota = {
   raza?: string;
   fechaNacimiento?: string;
   peso?: number;
+};
+
+type HistoriaMedica = {
+  vacunas?: string;
+  alergias?: string;
+  condiciones?: string;
+  notas?: string;
 };
 
 const especieEmoji: Record<string, string> = {
@@ -48,16 +55,21 @@ export default function DetalleMascotaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [mascota, setMascota] = useState<Mascota | null>(null);
+  const [historia, setHistoria] = useState<HistoriaMedica | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    cargarMascota();
+    cargarDatos();
   }, []);
 
-  const cargarMascota = async () => {
+  const cargarDatos = async () => {
     try {
-      const data = await getMascota(id);
-      setMascota(data);
+      const [mascotaData, historiaData] = await Promise.all([
+        getMascota(id),
+        getHistoriaMedica(id),
+      ]);
+      setMascota(mascotaData);
+      setHistoria(historiaData);
     } catch (error: any) {
       Alert.alert("Error", error.message);
     } finally {
@@ -122,7 +134,11 @@ export default function DetalleMascotaScreen() {
           </TouchableOpacity>
         </View>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {/* Avatar y nombre */}
           <View style={styles.card}>
             <Text style={styles.emoji}>{emoji}</Text>
             <Text style={styles.nombre}>{mascota.nombre}</Text>
@@ -132,6 +148,7 @@ export default function DetalleMascotaScreen() {
             </Text>
           </View>
 
+          {/* Stats */}
           <View style={styles.infoCard}>
             <View style={styles.infoRow}>
               <View style={styles.infoItem}>
@@ -160,12 +177,14 @@ export default function DetalleMascotaScreen() {
             </View>
           </View>
 
+          {/* Fecha nacimiento */}
           {mascota.fechaNacimiento && (
             <View style={styles.fechaCard}>
               <Ionicons name="gift-outline" size={20} color={colors.primary} />
               <Text style={styles.fechaText}>
                 Nacimiento:{" "}
                 {new Date(mascota.fechaNacimiento).toLocaleDateString("es-CO", {
+                  day: "2-digit",
                   month: "long",
                   year: "numeric",
                 })}
@@ -173,6 +192,37 @@ export default function DetalleMascotaScreen() {
             </View>
           )}
 
+          {/* Historia médica */}
+          <View style={styles.seccionHeader}>
+            <Text style={styles.seccionTitulo}>🏥 Historia médica</Text>
+          </View>
+
+          {!historia ? (
+            <View style={styles.historiaVacia}>
+              <Ionicons name="document-outline" size={32} color="#ccc" />
+              <Text style={styles.historiaVaciaTexto}>
+                Sin historia médica registrada
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.historiaCard}>
+              {[
+                { label: '💉 Vacunas',            valor: historia.vacunas },
+                { label: '⚠️ Alergias',           valor: historia.alergias },
+                { label: '🩺 Condiciones previas', valor: historia.condiciones },
+                { label: '📝 Notas',               valor: historia.notas },
+              ].map(({ label, valor }) =>
+                valor ? (
+                  <View key={label} style={styles.historiaFila}>
+                    <Text style={styles.historiaLabel}>{label}</Text>
+                    <Text style={styles.historiaValor}>{valor}</Text>
+                  </View>
+                ) : null
+              )}
+            </View>
+          )}
+
+          {/* Eliminar */}
           <TouchableOpacity style={styles.btnEliminar} onPress={handleEliminar}>
             <Ionicons name="trash-outline" size={20} color={colors.error} />
             <Text style={styles.btnEliminarText}>Eliminar mascota</Text>
@@ -204,7 +254,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: colors.primaryDark,
   },
-  scrollContent: { paddingBottom: 40 },
+  scrollContent: { paddingBottom: 60 },
   card: {
     backgroundColor: "rgba(255,255,255,0.95)",
     borderRadius: 28,
@@ -240,11 +290,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   infoItem: { alignItems: "center", flex: 1, gap: 4 },
-  infoLabel: {
-    fontSize: fontSizes.xs,
-    color: colors.textLight,
-    fontWeight: "600",
-  },
+  infoLabel: { fontSize: fontSizes.xs, color: colors.textLight, fontWeight: "600" },
   infoValor: {
     fontSize: fontSizes.sm,
     color: colors.text,
@@ -266,6 +312,57 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   fechaText: { fontSize: fontSizes.sm, color: colors.text, fontWeight: "600" },
+  seccionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  seccionTitulo: {
+    fontSize: fontSizes.md,
+    fontWeight: "700",
+    color: colors.primaryDark,
+  },
+  historiaVacia: {
+    backgroundColor: "rgba(255,255,255,0.95)",
+    borderRadius: 16,
+    padding: spacing.xl,
+    alignItems: "center",
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  historiaVaciaTexto: {
+    fontSize: fontSizes.sm,
+    color: "#aaa",
+  },
+  historiaCard: {
+    backgroundColor: "rgba(255,255,255,0.95)",
+    borderRadius: 16,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+    gap: spacing.md,
+  },
+  historiaFila: {
+    borderBottomWidth: 1,
+    borderBottomColor: "#f0e8d8",
+    paddingBottom: spacing.sm,
+  },
+  historiaLabel: {
+    fontSize: fontSizes.xs,
+    fontWeight: "700",
+    color: colors.primary,
+    marginBottom: 4,
+  },
+  historiaValor: {
+    fontSize: fontSizes.sm,
+    color: colors.text,
+    lineHeight: 20,
+  },
   btnEliminar: {
     flexDirection: "row",
     alignItems: "center",
